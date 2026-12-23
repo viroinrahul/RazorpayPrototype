@@ -1,7 +1,7 @@
 // Rajan's choices, the counts and the 30-day results. Everything is kept in
 // memory, so a refresh or "Start the demo again" resets it. No screen code here.
 
-import { MESSAGE_STEPS, applyRules, entersQueue, isDateAllowed, checkMessage, mayMessage } from './rules.js';
+import { LIMITS, MESSAGE_STEPS, applyRules, entersQueue, isDateAllowed, checkMessage, mayMessage } from './rules.js';
 
 export const DECISIONS = {
   SELECTED: 'selected', // ticked, but not opened and approved
@@ -47,7 +47,7 @@ function loadFollowUp({ input, follow_up: followUp }) {
 
 export function createState(rows) {
   return {
-    view: 'opening', // opening, queue, customer, edit, confirm, after, next
+    view: 'home', // home, queue, customer, edit, review, results, learning
     customerId: null,
     rejecting: false,
     guideOn: true,
@@ -55,7 +55,7 @@ export function createState(rows) {
     messagesStopped: false,
     messagesStarted: new Map(),
     phase: 'deciding', // deciding, confirmed, stopped, after
-    note: 'asked', // asked, used, declined
+    notes: new Map(), // note id -> used or declined
     status: '', // the last result, shown beside the count
     opened: new Set(),
     choices: new Map(rows.map((row) => [row.id, { decision: row.preSelected ? SELECTED : UNDECIDED }])),
@@ -194,6 +194,34 @@ export function aiErrors(state, rows) {
 
 export const changedOrRejected = (state, rows) =>
   rows.filter((row) => [CHANGED, REJECTED].includes(choiceOf(state, row).decision));
+
+const NOTE_AFTER_MISTAKE = 'Do not treat a customer as gone only because they stopped opening the app.';
+
+// Fixed wording. Reasons about the customer, such as "I know something else",
+// say nothing about the AI, so they never lead to a note.
+const NOTE_FOR_REASON = {
+  'Wrong judgement': 'When the signs are mixed, say you are not sure.',
+  'Wrong step': 'When two steps could fit, suggest the gentler one.',
+  'Wrong wording': 'Keep messages short and plain.',
+  'Too risky to message now': 'When a customer is upset, suggest leaving them alone.',
+};
+
+/** Suggested after a clear mistake, or after three changes for the same reason. */
+export function suggestedNotes(state, rows) {
+  const notes = aiErrors(state, rows)
+    .filter((row) => row.answer.reasons.some(([field]) => field === 'last_app_use'))
+    .slice(0, 1)
+    .map((row) => ({ id: 'mistake', because: `${row.name} paid after we said "has left"`, text: NOTE_AFTER_MISTAKE }));
+
+  const reasons = changedOrRejected(state, rows).map((row) => choiceOf(state, row).reason);
+  for (const [i, [reason, text]] of Object.entries(NOTE_FOR_REASON).entries()) {
+    const times = reasons.filter((given) => given === reason).length;
+    if (times >= LIMITS.similarChanges) notes.push({ id: `reason-${i}`, because: `You chose "${reason}" ${times} times`, text });
+  }
+  return notes;
+}
+
+export const noteStatus = (state, note) => state.notes.get(note.id) ?? 'asked';
 
 /** Illustration only. The two rates are assumptions, not results. */
 export function illustration(merchant) {

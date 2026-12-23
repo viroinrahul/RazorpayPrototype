@@ -19,6 +19,7 @@ export const LIMITS = {
   highRiskMessages: 3, // starting value
   replyDays: 7, // starting value
   stopMinutes: 10, // starting value
+  similarChanges: 3, // starting value
 };
 
 export const JUDGEMENTS = ['still_wants_it', 'not_sure', 'has_left'];

@@ -48,7 +48,8 @@ function show(view, { customerId = null, addToHistory = true } = {}) {
   Object.assign(state, { view, customerId, rejecting: false });
   if (addToHistory) history.pushState({ view, customerId }, '');
   app.innerHTML = render(context());
-  if (view !== 'opening') app.querySelector('h1')?.focus({ preventScroll: true });
+  app.querySelector('main').classList.add('enter'); // plays once, not on every redraw
+  if (view !== 'home') app.querySelector('h1')?.focus({ preventScroll: true });
   window.scrollTo(0, view === 'queue' ? queueScroll : 0);
   if (view === 'queue') scrollToNext();
 }
@@ -57,7 +58,7 @@ function scrollToNext() {
   const target = app.querySelector('.row .is-next');
   if (!target) return;
   const box = target.getBoundingClientRect();
-  if (box.top < 120 || box.bottom > window.innerHeight - 120) target.scrollIntoView({ block: 'center' });
+  if (box.top < 90 || box.bottom > window.innerHeight - 100) target.scrollIntoView({ block: 'center' });
 }
 
 function say(text) {
@@ -71,7 +72,7 @@ function go(view) {
   if (!canVisit(state, view)) return;
   if (view === 'queue' && state.phase === 'stopped') {
     decideAgain(state);
-    say('Messages stopped. Your approvals are still here.');
+    say('Messages stopped. Your choices are still here.');
   }
   show(view);
 }
@@ -81,8 +82,8 @@ function reset() {
   form = null;
   queueScroll = 0;
   announcer.textContent = '';
-  show('opening', { addToHistory: false });
-  history.replaceState({ view: 'opening', customerId: null }, '');
+  show('home', { addToHistory: false });
+  history.replaceState({ view: 'home', customerId: null }, '');
 }
 
 function openEdit(row) {
@@ -108,6 +109,7 @@ const actions = {
     state.opened.add(id);
     show('customer', { customerId: id });
   },
+  about: () => document.getElementById('about').showModal(),
   'skip-guide': () => {
     state.guideOn = false;
     redraw();
@@ -116,7 +118,7 @@ const actions = {
   'stop-queue': () => {
     state.queueStopped = true;
     stopMessages(state); // messages that have not left yet are stopped too
-    announcer.textContent = 'Queue stopped. Nothing new will be suggested or sent.';
+    announcer.textContent = 'Queue stopped. Nothing will be suggested or sent.';
     redraw('restart');
   },
   'restart-queue': () => {
@@ -143,13 +145,13 @@ const actions = {
     const row = rowById(state.customerId);
     reject(state, row, value);
     state.rejecting = false;
-    say(`${row.name}: Rejected by you. Nothing will be sent.`);
+    say(`${row.name}: Rejected. Nothing will be sent.`);
     redraw('back');
   },
   undo: () => {
     const row = rowById(state.customerId);
     undo(state, row);
-    say(`${row.name}: Choice cleared. Not decided.`);
+    say(`${row.name}: Not decided.`);
     redraw('approve');
   },
   edit: () => openEdit(rowById(state.customerId)),
@@ -168,7 +170,7 @@ const actions = {
     const { step, stepDate, draft, reason } = form;
     saveChange(state, row, { step, stepDate, draft, reason });
     form = null;
-    say(`${row.name}: Changed by you. Counted as approved.`);
+    say(`${row.name}: Changed and approved.`);
     show('queue');
   },
   confirm: () => {
@@ -181,33 +183,39 @@ const actions = {
   'stop-messages': () => {
     stopMessages(state);
     redraw('later');
-    announcer.textContent = 'Messages stopped. Your approvals stay.';
+    announcer.textContent = 'Messages stopped. Nothing was sent.';
   },
   later: () => {
     state.phase = 'after';
-    show('after');
+    show('results');
   },
-  'use-note': () => {
-    state.note = 'used';
-    redraw('remove-note');
-    announcer.textContent = 'Saved. The AI will read this note next month.';
+  'use-note': ({ id }) => {
+    state.notes.set(id, 'used');
+    redraw(`remove-${id}`);
+    announcer.textContent = 'Note saved.';
   },
-  'remove-note': () => {
-    state.note = 'asked';
-    redraw('use-note');
+  'remove-note': ({ id }) => {
+    state.notes.delete(id);
+    redraw(`use-${id}`);
     announcer.textContent = 'Note removed.';
   },
-  'no-note': () => {
-    state.note = 'declined';
-    redraw('use-note');
-    announcer.textContent = 'Nothing will change.';
+  'no-note': ({ id }) => {
+    state.notes.set(id, 'declined');
+    redraw(`use-${id}`);
+    announcer.textContent = 'Note not used.';
   },
   reset,
 };
 
 app.addEventListener('click', (event) => {
   const target = event.target.closest('button[data-action]');
-  if (target && !target.disabled) actions[target.dataset.action]?.(target.dataset);
+  if (target) {
+    if (!target.disabled) actions[target.dataset.action]?.(target.dataset);
+    return;
+  }
+  // The whole row opens the customer. The button inside it serves the keyboard.
+  const row = event.target.closest('[data-open]');
+  if (row && !event.target.closest('.cell-tick')) actions.open({ id: row.dataset.open });
 });
 
 app.addEventListener('change', (event) => {
@@ -215,7 +223,7 @@ app.addEventListener('change', (event) => {
   if (target.dataset.action === 'tick') {
     const row = rowById(target.dataset.id);
     toggle(state, row);
-    say(`${row.name}: ${target.checked ? 'Selected.' : 'Not selected. Nothing will happen.'}`);
+    say(`${row.name}: ${target.checked ? 'Selected.' : 'Not selected.'}`);
     redraw();
   } else if (target.name === 'step') {
     changeStep(rowById(state.customerId), target.value);
@@ -244,7 +252,7 @@ function updateEditHelp() {
 /** The browser's Back button moves between screens but never undoes a choice. */
 window.addEventListener('popstate', ({ state: entry }) => {
   if (!state) return;
-  let { view, customerId } = entry ?? { view: 'opening', customerId: null };
+  let { view, customerId } = entry ?? { view: 'home', customerId: null };
   if (view === 'edit') view = 'customer';
   if (!canVisit(state, view)) view = 'queue';
   if (view === 'queue' && state.phase === 'stopped') decideAgain(state);
@@ -259,7 +267,7 @@ try {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   data = await response.json();
   rows = loadRows(data);
-  document.getElementById('banner').textContent = data.demo.banner;
+  document.getElementById('about-text').textContent = data.demo.banner;
   state = createState(rows);
   reset();
 } catch (error) {

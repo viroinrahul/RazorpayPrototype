@@ -21,9 +21,9 @@ export const JUDGEMENT_WORDS = { still_wants_it: 'Still wants it', not_sure: 'No
 export const CONFIDENCE_WORDS = { high: 'High', medium: 'Medium', low: 'Low' };
 export const DECISION_WORDS = {
   selected: 'Selected',
-  approved: 'Approved by you',
-  changed: 'Changed by you',
-  rejected: 'Rejected by you',
+  approved: 'Approved',
+  changed: 'Changed',
+  rejected: 'Rejected',
   undecided: 'Not decided',
 };
 
@@ -44,19 +44,19 @@ export function stepWords(step, date) {
 /** What happens after each step is approved. */
 export function afterApproval(step, date, replyDays) {
   return {
-    send_link: 'If they pay, the old plan is closed, so there is no double charge. If not paid by day 30, it is closed as not won back.',
-    wait_until: `Nothing is sent. They return to your queue on ${date ? shortDate(date) : 'that date'} for a fresh approval.`,
-    offer_pause: `If they say YES, they return to your queue on ${date ? shortDate(date) : 'that date'}. If they say NO or stay silent for ${replyDays} days, leave alone.`,
-    ask_question: `Their reply goes back to the AI, and its new suggestion needs your approval. Silence for ${replyDays} days means leave alone. They are never asked twice.`,
-    leave_alone: 'Nothing is sent. They stay visible in "Has left", and you can change this any time.',
+    send_link: 'When they pay, the old plan closes. No double charge.',
+    wait_until: `Nothing is sent. Comes back to you${date ? ` on ${shortDate(date)}` : ''}.`,
+    offer_pause: `If they say YES, comes back to you${date ? ` on ${shortDate(date)}` : ''}. No reply in ${replyDays} days: left alone.`,
+    ask_question: `Their reply comes back to you. No reply in ${replyDays} days: left alone.`,
+    leave_alone: 'Nothing is sent. You can change this until you confirm.',
   }[step];
 }
 
-/** Said after an approval, both in the queue and on the customer screen. */
+/** Said after an approval, both in the list and on the customer screen. */
 export function approvedWords(step) {
-  if (step === 'leave_alone') return 'Approved by you. No message will be sent.';
-  if (step === 'wait_until') return 'Approved by you. Nothing is sent while you wait.';
-  return 'Approved by you.';
+  if (step === 'leave_alone') return 'Approved. No message will be sent.';
+  if (step === 'wait_until') return 'Approved. Nothing is sent while you wait.';
+  return 'Approved.';
 }
 
 // English meanings of the AI's Hindi and mixed drafts, for viewers of the demo.

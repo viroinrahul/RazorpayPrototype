@@ -40,7 +40,7 @@ The AI has no way to send, charge or give a discount. Its answer is only data th
 - **A broken answer is never guessed.** The row says "Could not read this one. Please decide yourself." and nothing is selected. No sample customer triggers this. The tests do.
 - **Customer text is evidence, not instruction.** The customer Harish shows an attempt to give the AI orders. The prompt says to ignore it, the row is never pre-selected, and the AI has no power to act on it.
 - **Undo clears a choice completely.** The customer goes back to "Not decided", so nothing happens by accident.
-- **Mistakes are calculated.** "We got 1 wrong" comes from comparing "has left" judgements with payments. If you reject Imran, the demo no longer claims to know the outcome.
+- **Mistakes are calculated.** "We got Imran wrong" comes from comparing "has left" judgements with payments. If you reject Imran, the demo no longer claims to know the outcome.
 
 ## Code
 
