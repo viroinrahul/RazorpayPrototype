@@ -6,6 +6,8 @@ A concept demo by Rahul Sinha.
 
 When a UPI AutoPay payment fails and every retry fails too, a small subscription business cannot tell who has really left and whose payment just failed. In this demo, AI judges each stopped customer and suggests one next step. The merchant decides.
 
+**How it was made:** read the [AI build log](BUILD_LOG.md).
+
 **This is not a Razorpay product.** The merchant, customers, messages and outcomes are invented. AI answers are stored, not live. Nothing is sent or charged.
 
 ## What you can do
@@ -61,6 +63,7 @@ node --test
 | `data/sample_customers.json` | 12 invented customers with stored AI answers |
 | `prompts/next_step_v1.md` | The AI prompt and output fields |
 | `docs/architecture.md` | How the parts fit, and the design choices |
+| `BUILD_LOG.md` | How AI was used to make this, and what was not tested |
 | `tests/rules.test.mjs` | Tests for the rules and the counts |
 
 ## Limits
@@ -74,4 +77,4 @@ node --test
 
 ## Credits
 
-Idea and product decisions: Rahul Sinha. Code: written with Claude Code (Claude Opus 5.6). Fonts: [Inter](https://github.com/rsms/inter) and [Noto Sans Devanagari](https://github.com/notofonts/devanagari), under the SIL Open Font License (see `fonts/`).
+Idea and product decisions: Rahul Sinha. Code: written with Claude Code (Claude Opus 5.6). The [AI build log](BUILD_LOG.md) shows how AI was used, what it got wrong and who decided what. Fonts: [Inter](https://github.com/rsms/inter) and [Noto Sans Devanagari](https://github.com/notofonts/devanagari), under the SIL Open Font License (see `fonts/`).
