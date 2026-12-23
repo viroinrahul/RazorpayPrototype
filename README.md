@@ -10,14 +10,15 @@ When a UPI AutoPay payment fails and every retry fails too, a small subscription
 
 ## What you can do
 
-You are Rajan, the invented owner of a stories app. The guide leads you through one short journey. You can skip it and try anything.
+You are Rajan, the invented owner of a stories app. A small guide at the top leads you through one short journey. You can skip it and try anything.
 
-1. See which plans stopped, and one suggested step for each customer.
-2. Open a customer to see why, what points the other way, and what a fixed rule would do.
-3. Approve, edit, reject or undo. Stop the whole queue at any time.
-4. Check the counts, then confirm. You can still stop the messages.
-5. Jump 30 days ahead and see where the AI was wrong.
-6. Choose if the AI should use a note next month.
+1. **Home:** how many plans stopped this month.
+2. **Next steps:** one suggested step for each customer. Open a customer to see why, what points the other way, and what a fixed rule would do. Approve, edit, reject or undo. Stop the whole queue at any time.
+3. **Review:** check the counts, then confirm. You can still stop the messages.
+4. **Results:** what happened 30 days later, and where the AI was wrong.
+5. **Learning:** choose if the AI should use a note next month.
+
+Anything marked "Demo" is there for the demo only. A real product would not have it.
 
 A refresh resets the demo.
 
@@ -55,7 +56,7 @@ node --test
 | `js/rules.js` | Every rule before and after the AI |
 | `js/state.js` | The merchant's choices, the counts and the 30-day results |
 | `js/guide.js` | The guided path |
-| `js/views.js`, `js/text.js` | The screens and their words |
+| `js/views.js`, `js/text.js`, `js/icons.js` | The screens, their words and icons |
 | `js/app.js` | Clicks, focus and moving between screens |
 | `data/sample_customers.json` | 12 invented customers with stored AI answers |
 | `prompts/next_step_v1.md` | The AI prompt and output fields |
@@ -69,7 +70,7 @@ node --test
 - These limits are starting values, not tested ones: 10 minutes to stop messages, 7 days to wait for a reply, a 60-day longest pause, and 2 or 3 messages for Medium or High risk.
 - The fixed rule used for comparison is simple. A stronger rule could also use the last app use.
 - Hiding contact details in customer messages covers emails, UPI IDs and long numbers. It would not catch a name typed in a message.
-- The demo suggests a note only after a clear AI mistake. Suggesting one after three similar changes by the merchant is part of the design, but not built here.
+- Suggested notes use fixed wording. One appears after a clear AI mistake, or after three changes for the same reason (a starting value).
 
 ## Credits
 

@@ -8,7 +8,7 @@ import {
 } from '../js/rules.js';
 import {
   aiErrors, approve, buckets, canTick, checkChange, choiceOf, confirm, createState, decideAgain,
-  illustration, loadRows, readyCount, reject, resultFor, saveChange, stopMessages, toggle, undo,
+  illustration, loadRows, readyCount, reject, resultFor, saveChange, stopMessages, suggestedNotes, toggle, undo,
 } from '../js/state.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/sample_customers.json', import.meta.url)));
@@ -166,6 +166,18 @@ test('results after 30 days follow the choices', () => {
   assert.equal(resultFor(state, byName(rows, 'Charu')).kind, 'undecided');
   assert.equal(resultFor(state, byName(rows, 'Dev')).kind, 'stored');
   assert.deepEqual(aiErrors(state, rows), []);
+});
+
+test('a note is suggested after a mistake, or after three similar changes', () => {
+  const { rows, state } = setup();
+  confirm(state, rows);
+  assert.deepEqual(suggestedNotes(state, rows).map((note) => note.id), ['mistake']);
+  decideAgain(Object.assign(state, { phase: 'stopped' }));
+  for (const name of ['Asha', 'Charu']) reject(state, byName(rows, name), 'Too risky to message now');
+  for (const name of ['Dev', 'Esha', 'Imran']) reject(state, byName(rows, name), 'I know something else');
+  assert.deepEqual(suggestedNotes(state, rows), []);
+  reject(state, byName(rows, 'Jaya'), 'Too risky to message now');
+  assert.deepEqual(suggestedNotes(state, rows).map((note) => note.id), ['reason-3']);
 });
 
 test('an edit needs a real change, a reason and an allowed date', () => {
