@@ -272,7 +272,7 @@ main.view-review { max-width: 960px; }
 .columns b { font-size: 20px; }
 .columns i { display: block; margin: 4px auto 8px; width: 60px; border-radius: 8px 8px 3px 3px; background: var(--line-strong); }
 .columns .with i { background: var(--accent); }
-.columns span { font-size: 13px; color: var(--text-2); }
+.columns span { display: block; min-height: 3em; font-size: 13px; line-height: 1.5; color: var(--text-2); } /* room for two lines, so both bars share a baseline */
 .illustration > p { font-size: 14px; color: var(--text-2); }
 .illustration .gain { margin-top: 8px; font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; color: var(--text); }
 .gain span { display: block; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
